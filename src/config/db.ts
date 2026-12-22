@@ -1,0 +1,25 @@
+import { MongoClient } from 'mongodb';
+import 'dotenv/config';
+
+
+const mongoUri = process.env.MONGODB_URI?.trim();
+
+if (!mongoUri) {
+  throw new Error('MONGODB_URI environment variable is required');
+}
+
+const client = new MongoClient(mongoUri);
+
+export async function connectToMongoDB() {
+  try {
+    await client.connect();
+    console.log("You successfully connected to MongoDB!");
+    return client;
+  } catch (err) {
+    console.dir(err);
+  }
+}
+
+
+// const connectedClient = await connectToMongoDB();
+export const trainDatabase= client.db('HealthHelp');
