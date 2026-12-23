@@ -8,4 +8,9 @@ const createSchedule = async (payload: Record<string, unknown>) => {
   return result;
 };
 
-export default { createSchedule };
+const getSchedule=async()=>{
+  const result=await scheduleCollection.find({}).toArray();
+  return result;
+}
+
+export default { createSchedule,getSchedule };

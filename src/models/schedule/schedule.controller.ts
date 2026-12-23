@@ -10,4 +10,9 @@ const createSchedule = async (req: Request, res: Response) => {
   }
 };
 
-export default { createSchedule };
+const getSchedule= async (req:Request,res:Response)=>{
+  const response=await scheduleService.getSchedule();
+  res.send(response)
+}
+
+export default { createSchedule,getSchedule };
