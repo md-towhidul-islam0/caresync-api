@@ -14,6 +14,10 @@ export async function connectToMongoDB() {
   try {
     await client.connect();
     console.log("You successfully connected to MongoDB!");
+    const { ensureVerificationIndexes } = await import(
+      "../models/verification/verification.model"
+    );
+    await ensureVerificationIndexes();
     return client;
   } catch (err) {
     console.dir(err);
@@ -22,4 +26,5 @@ export async function connectToMongoDB() {
 
 
 // const connectedClient = await connectToMongoDB();
-export const trainDatabase= client.db('HealthHelp');
+export const mongoClient = client;
+export const trainDatabase = client.db('HealthHelp');

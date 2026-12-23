@@ -1,7 +1,14 @@
 import { Router } from "express";
 import doctorroute from "../src/models/doctor/doctor.route";
+import verificationRoute from "../src/models/verification/verification.route";
+import adminRoute from "../src/models/admin/admin.route";
+import scheduleRoute from "../src/models/schedule/schedule.route";
 
-const router=Router();
+const router = Router();
 
-router.use('/doctor',doctorroute)
-export default router
+router.use('/doctor', doctorroute);
+router.use('/verification', verificationRoute);
+router.use('/admin', adminRoute);
+router.use('/schedule', scheduleRoute);
+
+export default router;

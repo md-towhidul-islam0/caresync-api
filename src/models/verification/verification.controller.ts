@@ -1,0 +1,72 @@
+import type { Response } from "express";
+import type { AuthenticatedRequest } from "../../middleware/auth.middleware";
+import {
+  getDoctorVerificationState,
+  ServiceError,
+  submitClinicVerification,
+  submitDoctorVerification,
+} from "./verification.service";
+
+async function submitDoctor(req: AuthenticatedRequest, res: Response): Promise<void> {
+  try {
+    const data = await submitDoctorVerification(
+      req.user!.id,
+      (req.body ?? {}) as Record<string, unknown>
+    );
+    res.status(201).json({
+      success: true,
+      message: "Doctor verification application submitted.",
+      data,
+    });
+  } catch (err) {
+    if (err instanceof ServiceError) {
+      res.status(err.statusCode).json({ success: false, message: err.message });
+      return;
+    }
+    res.status(500).json({
+      success: false,
+      message: "Failed to submit doctor verification application.",
+    });
+  }
+}
+
+async function submitClinic(req: AuthenticatedRequest, res: Response): Promise<void> {
+  try {
+    const data = await submitClinicVerification(
+      req.user!.id,
+      (req.body ?? {}) as Record<string, unknown>
+    );
+    res.status(201).json({
+      success: true,
+      message: "Clinic verification application submitted.",
+      data,
+    });
+  } catch (err) {
+    if (err instanceof ServiceError) {
+      res.status(err.statusCode).json({ success: false, message: err.message });
+      return;
+    }
+    res.status(500).json({
+      success: false,
+      message: "Failed to submit clinic verification application.",
+    });
+  }
+}
+
+async function getStatus(req: AuthenticatedRequest, res: Response): Promise<void> {
+  try {
+    const state = await getDoctorVerificationState(req.user!.id);
+    res.json({ success: true, data: state });
+  } catch {
+    res.status(500).json({
+      success: false,
+      message: "Failed to load verification status.",
+    });
+  }
+}
+
+export default {
+  submitDoctor,
+  submitClinic,
+  getStatus,
+};
