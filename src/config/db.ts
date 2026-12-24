@@ -18,6 +18,10 @@ export async function connectToMongoDB() {
       "../models/verification/verification.model"
     );
     await ensureVerificationIndexes();
+    const { ensureBookingIndexes } = await import(
+      "../models/booking/booking.model"
+    );
+    await ensureBookingIndexes();
     return client;
   } catch (err) {
     console.dir(err);
