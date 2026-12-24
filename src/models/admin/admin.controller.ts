@@ -17,8 +17,10 @@ async function getVerifications(_req: AuthenticatedRequest, res: Response): Prom
 
 async function patchVerification(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
+    const reviewerId =
+      req.user?.id ?? String(req.body?.adminId ?? req.body?.userId ?? "admin");
     const result = await reviewVerification(
-      req.user!.id,
+      reviewerId,
       (req.body ?? {}) as Record<string, unknown>
     );
     res.status(result.statusCode).json(result.body);

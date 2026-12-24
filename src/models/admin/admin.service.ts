@@ -176,6 +176,20 @@ export async function reviewVerification(
         );
       }
 
+      if (app.userId && ObjectId.isValid(String(app.userId))) {
+        await trainDatabase.collection("user").updateOne(
+          { _id: new ObjectId(String(app.userId)) },
+          {
+            $set: {
+              isVerified: true,
+              verificationStatus: "approve",
+              updatedAt: now,
+            },
+          },
+          { session: mongoSession }
+        );
+      }
+
       await sourceCol.deleteOne({ _id: objectId }, { session: mongoSession });
     });
 

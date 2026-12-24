@@ -9,8 +9,9 @@ import {
 
 async function submitDoctor(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
+    const userId = req.user?.id ?? String(req.body?.userId ?? "");
     const data = await submitDoctorVerification(
-      req.user!.id,
+      userId,
       (req.body ?? {}) as Record<string, unknown>
     );
     res.status(201).json({
@@ -32,8 +33,9 @@ async function submitDoctor(req: AuthenticatedRequest, res: Response): Promise<v
 
 async function submitClinic(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
+    const userId = req.user?.id ?? String(req.body?.userId ?? "");
     const data = await submitClinicVerification(
-      req.user!.id,
+      userId,
       (req.body ?? {}) as Record<string, unknown>
     );
     res.status(201).json({
@@ -55,7 +57,8 @@ async function submitClinic(req: AuthenticatedRequest, res: Response): Promise<v
 
 async function getStatus(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
-    const state = await getDoctorVerificationState(req.user!.id);
+    const userId = req.user?.id ?? String(req.query?.userId ?? "");
+    const state = await getDoctorVerificationState(userId);
     res.json({ success: true, data: state });
   } catch {
     res.status(500).json({
