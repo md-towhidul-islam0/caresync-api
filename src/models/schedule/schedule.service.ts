@@ -1,3 +1,4 @@
+import { ObjectId } from "mongodb";
 import { scheduleCollection } from "./schedule.model";
 
 const createSchedule = async (payload: Record<string, unknown>) => {
@@ -13,4 +14,18 @@ const getSchedule=async()=>{
   return result;
 }
 
-export default { createSchedule,getSchedule };
+const updateSchedule = async (id: string, payload: Record<string, unknown>) => {
+  const { _id, ...updateData } = payload;
+  const result = await scheduleCollection.updateOne(
+    { _id: new ObjectId(id) },
+    { $set: updateData }
+  );
+  return result;
+};
+
+const deleteSchedule = async (id: string) => {
+  const result = await scheduleCollection.deleteOne({ _id: new ObjectId(id) });
+  return result;
+};
+
+export default { createSchedule, getSchedule, updateSchedule, deleteSchedule };
