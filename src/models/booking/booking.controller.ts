@@ -98,10 +98,22 @@ const verifyPayment = async (req: Request, res: Response) => {
   }
 };
 
+const getPaidSlots = async (req: Request, res: Response) => {
+  try {
+    const scheduleId = req.query.scheduleId as string;
+    const appointmentDate = req.query.appointmentDate as string;
+    const slots = await bookingService.getPaidSlots(scheduleId, appointmentDate);
+    res.status(200).json({ success: true, data: slots });
+  } catch (err) {
+    handleError(res, err, "Failed to fetch booked slots.");
+  }
+};
+
 export default {
   createBooking,
   getMyBookings,
   getBookingById,
   validateForCheckout,
   verifyPayment,
+  getPaidSlots,
 };

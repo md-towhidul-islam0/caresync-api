@@ -22,6 +22,10 @@ export async function connectToMongoDB() {
       "../models/booking/booking.model"
     );
     await ensureBookingIndexes();
+    const { ensurePaymentIndexes } = await import(
+      "../models/payment/payment.model"
+    );
+    await ensurePaymentIndexes();
     return client;
   } catch (err) {
     console.dir(err);

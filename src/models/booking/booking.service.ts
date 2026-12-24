@@ -7,6 +7,7 @@ import {
   PaymentMethod,
   bookingCollection,
 } from "./booking.model";
+import paymentService from "../payment/payment.service";
 
 const PAYMENT_EXPIRATION_MINUTES = Number(
   process.env.BOOKING_PAYMENT_EXPIRATION_MINUTES || 15
@@ -311,8 +312,9 @@ const markBookingPaid = async (
     throw new BookingError("Booking not found.", 404);
   }
 
-  // Idempotent: if already paid, return as-is
+  // Idempotent: if already paid, ensure payment record exists and return as-is
   if (existing.paymentStatus === "paid") {
+    await paymentService.recordPayment(existing, details);
     return existing;
   }
 
@@ -341,11 +343,29 @@ const markBookingPaid = async (
     const refetched = await bookingCollection.findOne({
       _id: new ObjectId(bookingId),
     });
-    if (refetched) return refetched;
+    if (refetched) {
+      await paymentService.recordPayment(refetched, details);
+      return refetched;
+    }
     throw new BookingError("Failed to update booking payment status.", 500);
   }
 
+  await paymentService.recordPayment(updated, details);
   return updated;
+};
+
+const getPaidSlots = async (
+  scheduleId: string,
+  appointmentDate: string
+): Promise<string[]> => {
+  if (!scheduleId || !appointmentDate) return [];
+  const paidBookings = await bookingCollection
+    .find(
+      { scheduleId, appointmentDate, paymentStatus: "paid" },
+      { projection: { startTime: 1 } }
+    )
+    .toArray();
+  return paidBookings.map((b) => b.startTime);
 };
 
 export default {
@@ -354,4 +374,5 @@ export default {
   getPatientBookings,
   validateBookingForPayment,
   markBookingPaid,
+  getPaidSlots,
 };
