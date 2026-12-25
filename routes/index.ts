@@ -6,6 +6,7 @@ import scheduleRoute from "../src/models/schedule/schedule.route";
 import bookingRoute from "../src/models/booking/booking.route";
 import paymentRoute from "../src/models/payment/payment.route";
 import departmentRoute from "../src/models/department/department.route";
+import aiRoute from "../src/models/ai/ai.route";
 
 const router = Router();
 
@@ -16,5 +17,6 @@ router.use('/schedule', scheduleRoute);
 router.use('/booking', bookingRoute);
 router.use('/payment', paymentRoute);
 router.use('/department', departmentRoute);
+router.use('/ai', aiRoute);
 
 export default router;
