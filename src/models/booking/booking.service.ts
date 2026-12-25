@@ -171,7 +171,7 @@ const createBooking = async (
       : { userId: doctorIdStr };
     const doctorDoc = await doctorCollection.findOne(doctorQuery);
     if (doctorDoc) {
-      doctorName = String(doctorDoc.name || doctorDoc.fullName || doctorName);
+      doctorName = String(doctorDoc.name || doctorDoc.name || doctorName);
       specialty = String(
         doctorDoc.specialty || doctorDoc.department || specialty
       );

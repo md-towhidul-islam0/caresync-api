@@ -20,7 +20,7 @@ export async function submitDoctorVerification(
   userId: string,
   body: Record<string, unknown>
 ) {
-  const fullName = String(body.fullName ?? "").trim();
+  const name = String(body.name ?? "").trim();
   const email = String(body.email ?? "").trim();
   const phone = String(body.phone ?? "").trim();
   const qualifications = String(body.qualifications ?? "").trim();
@@ -35,7 +35,7 @@ export async function submitDoctorVerification(
   const documents = Array.isArray(body.documents) ? body.documents : [];
 
   if (
-    !fullName ||
+    !name ||
     !EMAIL_REGEX.test(email) ||
     !PHONE_REGEX.test(phone) ||
     !qualifications ||
@@ -75,7 +75,7 @@ export async function submitDoctorVerification(
 
   const result = await applyDoctorCollection.insertOne({
     userId,
-    fullName,
+    name,
     email,
     phone,
     specialtySlug,

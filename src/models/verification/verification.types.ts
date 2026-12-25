@@ -17,7 +17,7 @@ export interface AdminReviewInfo {
 export interface ApplyDoctorDocument extends AdminReviewInfo {
   _id?: ObjectId;
   userId: string;
-  fullName: string;
+  name: string;
   email: string;
   phone: string;
   specialtySlug: string;

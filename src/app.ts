@@ -2,7 +2,7 @@ import 'dotenv/config';
 import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
 import router from '../routes';
-
+import uploadRouter from "./models/upload/upload.route"
 
 
 
@@ -14,12 +14,15 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: '10mb' }));
 
 // app.use('/available', availablerouter);
 // app.use('/trains', trainsRouter);
 
 app.use('/api/v1',router);
+
+
+app.use("/api/upload", uploadRouter);
 
 
 app.get('/', (req: Request, res: Response) => {

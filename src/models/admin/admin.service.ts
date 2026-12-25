@@ -122,7 +122,7 @@ export async function reviewVerification(
           {
             userId: app.userId,
             applicationId: app._id,
-            name: app.fullName,
+            name: app.name,
             email: app.email,
             phone: app.phone,
             specialtySlug: app.specialtySlug,

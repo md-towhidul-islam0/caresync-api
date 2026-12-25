@@ -147,7 +147,7 @@ export async function chatWithAi(req: Request, res: Response): Promise<void> {
         .collection("doctor")
         .find({})
         .project({
-          fullName: 1,
+          name: 1,
           name: 1,
           specialtyName: 1,
           specialty: 1,
@@ -172,7 +172,7 @@ export async function chatWithAi(req: Request, res: Response): Promise<void> {
       doctors.length > 0
         ? doctors
             .map((d) => {
-              const docName = d.fullName || d.name || "Doctor";
+              const docName = d.name || d.name || "Doctor";
               const spec = d.specialtyName || d.specialty || "General";
               const fee = d.consultationFee ? `৳${d.consultationFee}` : "N/A";
               return `- [${docName}](/specialists/${d._id.toString()}) — ${spec} (Fee: ${fee})`;
@@ -253,7 +253,7 @@ ${doctorContext}`;
 
       recommendedDoctors = matched.slice(0, 3).map((d) => ({
         id: d._id.toString(),
-        name: String(d.fullName ?? d.name ?? "Doctor"),
+        name: String(d.name ?? d.name ?? "Doctor"),
         specialty: String(d.specialtyName ?? d.specialty ?? recommendedDepartment),
         experienceYears: Number(d.experienceYears ?? d.experience ?? 0),
         consultationFee: Number(d.consultationFee ?? 0),
