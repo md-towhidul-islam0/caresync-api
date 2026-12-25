@@ -221,75 +221,202 @@ export async function getAdminOverview() {
   const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
 
   const [
-    revenueAgg,
-    totalUsers,
-    newUsersCount,
-    activeAppointments,
-    appointmentsToday,
+    paymentFacet,
+    bookingFacet,
+    userFacet,
     verifiedDoctors,
     pendingDoctorApps,
     pendingClinicApps,
-    monthlyPayments,
-    topSpecialtiesAgg,
-    recentPayments,
   ] = await Promise.all([
     paymentCol
-      .aggregate<{ total: number }>([
-        { $match: { paymentStatus: "paid" } },
-        { $group: { _id: null, total: { $sum: "$amount" } } },
-      ])
-      .toArray(),
-    userCol.countDocuments({}),
-    userCol.countDocuments({ createdAt: { $gte: thirtyDaysAgo } }),
-    bookingCol.countDocuments({
-      bookingStatus: { $in: ["confirmed", "pending"] },
-    }),
-    bookingCol.countDocuments({
-      appointmentDate: todayStr,
-      bookingStatus: { $nin: ["cancelled", "expired"] },
-    }),
-    doctorCol.countDocuments({}),
-    applyDoctorCollection.countDocuments({ status: "pending" }),
-    applyClinicCollection.countDocuments({ status: "pending" }),
-    paymentCol
-      .aggregate<{ _id: { year: number; month: number }; revenue: number; bookings: number }>([
-        { $match: { paymentStatus: "paid" } },
+      .aggregate<{
+        totalRevenue: { total: number }[];
+        monthlyRevenue: {
+          _id: { year: number; month: number };
+          revenue: number;
+          bookings: number;
+        }[];
+        recentTransactions: {
+          id: string;
+          transactionId: string;
+          patient: { name: string; email: string };
+          appointment: { doctorName: string; specialty: string; date: string };
+          amount: number;
+          method: "Stripe" | "SSLCommerz";
+          status: string;
+          date: string;
+        }[];
+      }>([
         {
-          $group: {
-            _id: {
-              year: { $year: { $ifNull: ["$paidAt", "$createdAt"] } },
-              month: { $month: { $ifNull: ["$paidAt", "$createdAt"] } },
-            },
-            revenue: { $sum: "$amount" },
-            bookings: { $sum: 1 },
+          $facet: {
+            totalRevenue: [
+              { $match: { paymentStatus: "paid" } },
+              { $group: { _id: null, total: { $sum: "$amount" } } },
+            ],
+            monthlyRevenue: [
+              { $match: { paymentStatus: "paid" } },
+              {
+                $group: {
+                  _id: {
+                    year: { $year: { $ifNull: ["$paidAt", "$createdAt"] } },
+                    month: { $month: { $ifNull: ["$paidAt", "$createdAt"] } },
+                  },
+                  revenue: { $sum: "$amount" },
+                  bookings: { $sum: 1 },
+                },
+              },
+              { $sort: { "_id.year": -1, "_id.month": -1 } },
+              { $limit: 6 },
+            ],
+            recentTransactions: [
+              { $sort: { paidAt: -1, createdAt: -1 } },
+              { $limit: 5 },
+              {
+                $lookup: {
+                  from: "booking",
+                  localField: "bookingReference",
+                  foreignField: "bookingReference",
+                  as: "bookingInfo",
+                },
+              },
+              {
+                $unwind: {
+                  path: "$bookingInfo",
+                  preserveNullAndEmptyArrays: true,
+                },
+              },
+              {
+                $project: {
+                  _id: 0,
+                  id: { $toString: "$_id" },
+                  transactionId: {
+                    $ifNull: ["$bookingReference", { $toString: "$_id" }],
+                  },
+                  patient: {
+                    name: { $ifNull: ["$patientName", "Patient"] },
+                    email: { $ifNull: ["$patientEmail", ""] },
+                  },
+                  appointment: {
+                    doctorName: { $ifNull: ["$doctorName", "Doctor"] },
+                    specialty: { $ifNull: ["$bookingInfo.specialty", "General"] },
+                    date: {
+                      $dateToString: {
+                        format: "%Y-%m-%d",
+                        date: { $ifNull: ["$paidAt", "$createdAt"] },
+                      },
+                    },
+                  },
+                  amount: { $ifNull: ["$amount", 0] },
+                  method: {
+                    $cond: [
+                      { $eq: ["$paymentMethod", "sslcommerz"] },
+                      "SSLCommerz",
+                      "Stripe",
+                    ],
+                  },
+                  status: {
+                    $cond: [
+                      { $eq: ["$paymentStatus", "paid"] },
+                      "Completed",
+                      "Pending",
+                    ],
+                  },
+                  date: {
+                    $dateToString: {
+                      format: "%Y-%m-%dT%H:%M:%S.%LZ",
+                      date: { $ifNull: ["$paidAt", "$createdAt"] },
+                    },
+                  },
+                },
+              },
+            ],
           },
         },
-        { $sort: { "_id.year": -1, "_id.month": -1 } },
-        { $limit: 6 },
       ])
       .toArray(),
     bookingCol
-      .aggregate<{ _id: string; appointments: number; revenue: number }>([
-        { $match: { bookingStatus: { $nin: ["cancelled", "expired"] } } },
+      .aggregate<{
+        activeAppointments: { count: number }[];
+        appointmentsToday: { count: number }[];
+        topSpecialties: { specialty: string; appointments: number; revenue: number }[];
+      }>([
+        {
+          $facet: {
+            activeAppointments: [
+              { $match: { bookingStatus: { $in: ["confirmed", "pending"] } } },
+              { $count: "count" },
+            ],
+            appointmentsToday: [
+              {
+                $match: {
+                  appointmentDate: todayStr,
+                  bookingStatus: { $nin: ["cancelled", "expired"] },
+                },
+              },
+              { $count: "count" },
+            ],
+            topSpecialties: [
+              { $match: { bookingStatus: { $nin: ["cancelled", "expired"] } } },
+              {
+                $group: {
+                  _id: { $ifNull: ["$specialty", "General"] },
+                  appointments: { $sum: 1 },
+                  revenue: {
+                    $sum: {
+                      $cond: [
+                        { $eq: ["$paymentStatus", "paid"] },
+                        "$consultationFee",
+                        0,
+                      ],
+                    },
+                  },
+                },
+              },
+              { $sort: { appointments: -1 } },
+              { $limit: 5 },
+              {
+                $project: {
+                  _id: 0,
+                  specialty: "$_id",
+                  appointments: 1,
+                  revenue: 1,
+                },
+              },
+            ],
+          },
+        },
+      ])
+      .toArray(),
+    userCol
+      .aggregate<{ totalUsers: number; newUsersCount: number }>([
         {
           $group: {
-            _id: { $ifNull: ["$specialty", "General"] },
-            appointments: { $sum: 1 },
-            revenue: {
+            _id: null,
+            totalUsers: { $sum: 1 },
+            newUsersCount: {
               $sum: {
-                $cond: [{ $eq: ["$paymentStatus", "paid"] }, "$consultationFee", 0],
+                $cond: [{ $gte: ["$createdAt", thirtyDaysAgo] }, 1, 0],
               },
             },
           },
         },
-        { $sort: { appointments: -1 } },
-        { $limit: 5 },
       ])
       .toArray(),
-    paymentCol.find({}).sort({ paidAt: -1, createdAt: -1 }).limit(5).toArray(),
+    doctorCol.countDocuments({}),
+    applyDoctorCollection.countDocuments({ status: "pending" }),
+    applyClinicCollection.countDocuments({ status: "pending" }),
   ]);
 
-  const totalRevenue = revenueAgg[0]?.total ?? 0;
+  const totalRevenue = paymentFacet[0]?.totalRevenue[0]?.total ?? 0;
+  const monthlyPayments = paymentFacet[0]?.monthlyRevenue ?? [];
+  const recentTransactions = paymentFacet[0]?.recentTransactions ?? [];
+
+  const activeAppointments = bookingFacet[0]?.activeAppointments[0]?.count ?? 0;
+  const appointmentsToday = bookingFacet[0]?.appointmentsToday[0]?.count ?? 0;
+  const topSpecialties = bookingFacet[0]?.topSpecialties ?? [];
+
+  const totalUsers = userFacet[0]?.totalUsers ?? 0;
+  const newUsersCount = userFacet[0]?.newUsersCount ?? 0;
   const userGrowthPercent =
     totalUsers > 0 ? Math.round((newUsersCount / totalUsers) * 100) : 0;
 
@@ -313,31 +440,6 @@ export async function getAdminOverview() {
       ? Math.round(((latestMonthRev - prevMonthRev) / prevMonthRev) * 100)
       : 0;
 
-  const topSpecialties = topSpecialtiesAgg.map((s) => ({
-    specialty: s._id || "General",
-    appointments: s.appointments,
-    revenue: s.revenue,
-  }));
-
-  const recentTransactions = recentPayments.map((p) => ({
-    id: p._id.toString(),
-    transactionId: String(p.bookingReference || p._id.toString()),
-    patient: {
-      name: String(p.patientName ?? "Patient"),
-      email: String(p.patientEmail ?? ""),
-    },
-    doctor: {
-      name: String(p.doctorName ?? "Doctor"),
-      specialty: "",
-    },
-    amount: Number(p.amount ?? 0),
-    method: (p.paymentMethod === "sslcommerz" ? "SSLCommerz" : "Stripe") as
-      | "Stripe"
-      | "SSLCommerz",
-    status: p.paymentStatus === "paid" ? "Completed" : "Pending",
-    date: (p.paidAt ?? p.createdAt ?? new Date()).toISOString(),
-  }));
-
   return {
     stats: {
       totalRevenue,
@@ -356,26 +458,41 @@ export async function getAdminOverview() {
 }
 
 export async function getAdminUsers() {
-  const users = await trainDatabase
+  return trainDatabase
     .collection("user")
-    .find({})
-    .sort({ createdAt: -1 })
+    .aggregate([
+      { $sort: { createdAt: -1 } },
+      {
+        $project: {
+          _id: 0,
+          id: { $toString: "$_id" },
+          name: { $ifNull: ["$name", "Unnamed User"] },
+          email: { $ifNull: ["$email", ""] },
+          phone: { $ifNull: ["$phone", "N/A"] },
+          role: {
+            $cond: [
+              { $in: ["$role", ["admin", "doctor"]] },
+              "$role",
+              "patient",
+            ],
+          },
+          accountStatus: {
+            $cond: [
+              { $eq: ["$accountStatus", "suspended"] },
+              "suspended",
+              "active",
+            ],
+          },
+          joinedAt: {
+            $dateToString: {
+              format: "%Y-%m-%dT%H:%M:%S.%LZ",
+              date: { $ifNull: ["$createdAt", "$$NOW"] },
+            },
+          },
+        },
+      },
+    ])
     .toArray();
-
-  return users.map((u) => ({
-    id: u._id.toString(),
-    name: String(u.name ?? "Unnamed User"),
-    email: String(u.email ?? ""),
-    phone: String(u.phone ?? "N/A"),
-    role: (u.role === "admin" || u.role === "doctor" ? u.role : "patient") as
-      | "patient"
-      | "doctor"
-      | "admin",
-    accountStatus: (u.accountStatus === "suspended" ? "suspended" : "active") as
-      | "active"
-      | "suspended",
-    joinedAt: (u.createdAt ? new Date(u.createdAt) : new Date()).toISOString(),
-  }));
 }
 
 export async function updateUserStatus(userId: string, accountStatus: string) {
@@ -403,34 +520,90 @@ export async function updateUserStatus(userId: string, accountStatus: string) {
 }
 
 export async function getAdminTransactions() {
-  const payments = await trainDatabase
+  return trainDatabase
     .collection("payment")
-    .find({})
-    .sort({ paidAt: -1, createdAt: -1 })
+    .aggregate([
+      { $sort: { paidAt: -1, createdAt: -1 } },
+      {
+        $lookup: {
+          from: "booking",
+          localField: "bookingReference",
+          foreignField: "bookingReference",
+          as: "bookingInfo",
+        },
+      },
+      {
+        $unwind: {
+          path: "$bookingInfo",
+          preserveNullAndEmptyArrays: true,
+        },
+      },
+      {
+        $project: {
+          _id: 0,
+          id: { $toString: "$_id" },
+          transactionId: {
+            $ifNull: ["$bookingReference", { $toString: "$_id" }],
+          },
+          bookingReference: { $ifNull: ["$bookingReference", ""] },
+          patient: {
+            name: { $ifNull: ["$patientName", "Patient"] },
+            email: { $ifNull: ["$patientEmail", ""] },
+          },
+          appointment: {
+            doctorName: { $ifNull: ["$doctorName", "Doctor"] },
+            specialty: { $ifNull: ["$bookingInfo.specialty", "General"] },
+            date: {
+              $dateToString: {
+                format: "%Y-%m-%d",
+                date: { $ifNull: ["$paidAt", "$createdAt"] },
+              },
+            },
+          },
+          amount: { $ifNull: ["$amount", 0] },
+          currency: { $ifNull: ["$currency", "BDT"] },
+          method: {
+            $cond: [
+              { $eq: ["$paymentMethod", "sslcommerz"] },
+              "SSLCommerz",
+              "Stripe",
+            ],
+          },
+          paymentMethod: {
+            $cond: [
+              { $eq: ["$paymentMethod", "sslcommerz"] },
+              "SSLCommerz",
+              "Stripe",
+            ],
+          },
+          status: {
+            $cond: [
+              { $eq: ["$paymentStatus", "paid"] },
+              "Completed",
+              "Pending",
+            ],
+          },
+          paymentStatus: {
+            $cond: [
+              { $eq: ["$paymentStatus", "paid"] },
+              "Completed",
+              "Pending",
+            ],
+          },
+          date: {
+            $dateToString: {
+              format: "%Y-%m-%dT%H:%M:%S.%LZ",
+              date: { $ifNull: ["$paidAt", "$createdAt"] },
+            },
+          },
+          transactionDate: {
+            $dateToString: {
+              format: "%Y-%m-%d",
+              date: { $ifNull: ["$paidAt", "$createdAt"] },
+            },
+          },
+        },
+      },
+    ])
     .toArray();
-
-  return payments.map((p) => ({
-    id: p._id.toString(),
-    transactionId: String(p.bookingReference || p._id.toString()),
-    bookingReference: String(p.bookingReference ?? ""),
-    patient: {
-      name: String(p.patientName ?? "Patient"),
-      email: String(p.patientEmail ?? ""),
-    },
-    doctor: {
-      name: String(p.doctorName ?? "Doctor"),
-      specialty: "",
-    },
-    amount: Number(p.amount ?? 0),
-    currency: String(p.currency ?? "BDT"),
-    method: (p.paymentMethod === "sslcommerz" ? "SSLCommerz" : "Stripe") as
-      | "Stripe"
-      | "SSLCommerz",
-    status: (p.paymentStatus === "paid" ? "Completed" : "Pending") as
-      | "Completed"
-      | "Pending"
-      | "Refunded"
-      | "Failed",
-    date: (p.paidAt ?? p.createdAt ?? new Date()).toISOString(),
-  }));
 }
