@@ -519,6 +519,30 @@ export async function updateUserStatus(userId: string, accountStatus: string) {
   };
 }
 
+export async function updateUserRole(userId: string, role: string) {
+  if (!ObjectId.isValid(userId)) {
+    throw new ServiceError(400, "Invalid user ID.");
+  }
+  if (role !== "patient" && role !== "doctor" && role !== "admin") {
+    throw new ServiceError(400, "Invalid user role.");
+  }
+
+  const result = await trainDatabase.collection("user").findOneAndUpdate(
+    { _id: new ObjectId(userId) },
+    { $set: { role, updatedAt: new Date() } },
+    { returnDocument: "after" }
+  );
+
+  if (!result) {
+    throw new ServiceError(404, "User not found.");
+  }
+
+  return {
+    id: result._id.toString(),
+    role: result.role,
+  };
+}
+
 export async function getAdminTransactions() {
   return trainDatabase
     .collection("payment")

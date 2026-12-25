@@ -7,6 +7,7 @@ import {
   getAdminUsers,
   getAllVerifications,
   reviewVerification,
+  updateUserRole,
   updateUserStatus,
 } from "./admin.service";
 
@@ -85,6 +86,24 @@ async function patchUserStatus(req: AuthenticatedRequest, res: Response): Promis
   }
 }
 
+async function patchUserRole(req: AuthenticatedRequest, res: Response): Promise<void> {
+  try {
+    const id = String(req.params.id ?? "").trim();
+    const role = String(req.body?.role ?? "").trim();
+    const data = await updateUserRole(id, role);
+    res.json({ success: true, data });
+  } catch (err) {
+    if (err instanceof ServiceError) {
+      res.status(err.statusCode).json({ success: false, message: err.message });
+      return;
+    }
+    res.status(500).json({
+      success: false,
+      message: "Failed to update user role.",
+    });
+  }
+}
+
 async function getTransactions(_req: AuthenticatedRequest, res: Response): Promise<void> {
   try {
     const data = await getAdminTransactions();
@@ -103,5 +122,6 @@ export default {
   getOverview,
   getUsers,
   patchUserStatus,
+  patchUserRole,
   getTransactions,
 };
