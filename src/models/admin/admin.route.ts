@@ -5,5 +5,9 @@ const adminRoute = express.Router();
 
 adminRoute.get("/verifications", adminController.getVerifications);
 adminRoute.patch("/verifications", adminController.patchVerification);
+adminRoute.get("/overview", adminController.getOverview);
+adminRoute.get("/users", adminController.getUsers);
+adminRoute.patch("/users/:id/status", adminController.patchUserStatus);
+adminRoute.get("/transactions", adminController.getTransactions);
 
 export default adminRoute;
