@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import {
   getAllDepartmentsFromDB,
   getDepartmentBySlugFromDB,
-} from "./department.service";
+} from "./department.service.js";
 
 export const getDepartments = async (_req: Request, res: Response) => {
   try {

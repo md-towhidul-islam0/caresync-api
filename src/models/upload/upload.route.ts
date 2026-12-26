@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { uploadImageToImgbb } from "./upload.controller";
+import { uploadImageToImgbb } from "./upload.controller.js";
 
 const uploadRoute = Router();
 

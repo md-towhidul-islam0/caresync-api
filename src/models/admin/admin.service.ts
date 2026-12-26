@@ -1,10 +1,10 @@
 import { ObjectId } from "mongodb";
-import { mongoClient, trainDatabase } from "../../config/db";
+import { mongoClient, trainDatabase } from "../../config/db.js";
 import {
   applyClinicCollection,
   applyDoctorCollection,
-} from "../verification/verification.model";
-import { ServiceError } from "../verification/verification.service";
+} from "../verification/verification.model.js";
+import { ServiceError } from "../verification/verification.service.js";
 
 export async function getAllVerifications() {
   const [doctorApps, clinicApps] = await Promise.all([

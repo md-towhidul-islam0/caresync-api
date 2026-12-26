@@ -1,5 +1,5 @@
 import express from "express";
-import scheduleController from "./schedule.controller.ts";
+import scheduleController from "./schedule.controller.js";
 
 const scheduleRoute = express.Router({});
 scheduleRoute.post("/", scheduleController.createSchedule);

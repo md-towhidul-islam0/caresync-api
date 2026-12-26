@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { trainDatabase } from "../../config/db";
+import { trainDatabase } from "../../config/db.js";
 
 export interface DepartmentDocument {
   _id?: ObjectId;

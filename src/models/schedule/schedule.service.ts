@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { scheduleCollection } from "./schedule.model";
+import { scheduleCollection } from "./schedule.model.js";
 
 const createSchedule = async (payload: Record<string, unknown>) => {
   const result = await scheduleCollection.insertOne({

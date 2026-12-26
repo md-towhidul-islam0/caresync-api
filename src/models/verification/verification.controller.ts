@@ -1,11 +1,11 @@
 import type { Response } from "express";
-import type { AuthenticatedRequest } from "../../middleware/auth.middleware";
+import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
 import {
   getDoctorVerificationState,
   ServiceError,
   submitClinicVerification,
   submitDoctorVerification,
-} from "./verification.service";
+} from "./verification.service.js";
 
 async function submitDoctor(req: AuthenticatedRequest, res: Response): Promise<void> {
   try {

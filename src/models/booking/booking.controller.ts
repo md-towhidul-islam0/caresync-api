@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
-import { AuthenticatedRequest } from "../../middleware/auth.middleware";
-import bookingService, { BookingError } from "./booking.service";
+import { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
+import bookingService, { BookingError } from "./booking.service.js";
 
 const handleError = (res: Response, err: unknown, fallback: string) => {
   if (err instanceof BookingError) {

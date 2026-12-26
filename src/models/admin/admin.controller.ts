@@ -1,6 +1,6 @@
 import type { Response } from "express";
-import type { AuthenticatedRequest } from "../../middleware/auth.middleware";
-import { ServiceError } from "../verification/verification.service";
+import type { AuthenticatedRequest } from "../../middleware/auth.middleware.js";
+import { ServiceError } from "../verification/verification.service.js";
 import {
   getAdminOverview,
   getAdminTransactions,
@@ -9,7 +9,7 @@ import {
   reviewVerification,
   updateUserRole,
   updateUserStatus,
-} from "./admin.service";
+} from "./admin.service.js";
 
 async function getVerifications(_req: AuthenticatedRequest, res: Response): Promise<void> {
   try {

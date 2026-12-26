@@ -1,6 +1,6 @@
 import { ObjectId } from "mongodb";
-import { trainDatabase } from "../../config/db";
-import { PaymentMethod } from "../booking/booking.model";
+import { trainDatabase } from "../../config/db.js";
+import { PaymentMethod } from "../booking/booking.model.js";
 
 export interface PaymentDocument {
   _id?: ObjectId;

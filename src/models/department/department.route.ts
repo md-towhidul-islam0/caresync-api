@@ -2,7 +2,7 @@ import { Router } from "express";
 import {
   getDepartments,
   getDepartmentBySlug,
-} from "./department.controller";
+} from "./department.controller.js";
 
 const departmentRoute = Router();
 

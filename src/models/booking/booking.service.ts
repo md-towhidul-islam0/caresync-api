@@ -1,13 +1,13 @@
 import { ObjectId } from "mongodb";
-import { trainDatabase } from "../../config/db";
-import { scheduleCollection } from "../schedule/schedule.model";
+import { trainDatabase } from "../../config/db.js";
+import { scheduleCollection } from "../schedule/schedule.model.js";
 import {
   BookingDocument,
   ConsultationType,
   PaymentMethod,
   bookingCollection,
-} from "./booking.model";
-import paymentService from "../payment/payment.service";
+} from "./booking.model.js";
+import paymentService from "../payment/payment.service.js";
 
 const PAYMENT_EXPIRATION_MINUTES = Number(
   process.env.BOOKING_PAYMENT_EXPIRATION_MINUTES || 15

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import paymentController from "./payment.controller";
+import paymentController from "./payment.controller.js";
 
 const paymentRoute = Router();
 

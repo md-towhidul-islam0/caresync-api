@@ -1,5 +1,5 @@
 import { ObjectId } from "mongodb";
-import { trainDatabase } from "../../config/db";
+import { trainDatabase } from "../../config/db.js";
 
 export type PaymentStatus = "unpaid" | "paid";
 export type BookingStatus = "pending" | "confirmed" | "expired" | "cancelled";

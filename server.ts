@@ -1,11 +1,13 @@
 
 
 import 'dotenv/config';
-import { connectToMongoDB } from "./src/config/db.ts";
-import app from './src/app.ts';
+import { connectToMongoDB } from "./src/config/db.js";
+import app from './src/app.js';
 
 
-app.listen(process.env.PORT, async () => {
+const port = process.env.PORT ?? 3000;
+
+app.listen(port, async () => {
   await connectToMongoDB();
-  console.log(`Server is running on port ${process.env.PORT}`);
+  console.log(`Server is running on port ${port}`);
 });

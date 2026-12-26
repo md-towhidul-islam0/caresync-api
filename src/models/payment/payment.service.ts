@@ -1,5 +1,5 @@
-import { BookingDocument, PaymentMethod } from "../booking/booking.model";
-import { PaymentDocument, paymentCollection } from "./payment.model";
+import { BookingDocument, PaymentMethod } from "../booking/booking.model.js";
+import { PaymentDocument, paymentCollection } from "./payment.model.js";
 
 const recordPayment = async (
   booking: BookingDocument,

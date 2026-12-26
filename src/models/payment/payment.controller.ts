@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import paymentService from "./payment.service";
+import paymentService from "./payment.service.js";
 
 const getMyPayments = async (req: Request, res: Response) => {
   try {

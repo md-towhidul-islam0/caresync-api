@@ -1,5 +1,5 @@
 import express from "express";
-import adminController from "./admin.controller";
+import adminController from "./admin.controller.js";
 
 const adminRoute = express.Router();
 

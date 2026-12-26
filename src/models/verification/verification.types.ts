@@ -33,6 +33,7 @@ export interface ApplyDoctorDocument extends AdminReviewInfo {
   documents: VerificationDocument[];
   status: ApplicationStatus;
   submittedAt: Date;
+  createdAt: Date;
   updatedAt: Date;
 }
 
@@ -56,6 +57,7 @@ export interface ApplyClinicDocument extends AdminReviewInfo {
   documents: VerificationDocument[];
   status: ApplicationStatus;
   submittedAt: Date;
+  createdAt: Date;
   updatedAt: Date;
 }
 

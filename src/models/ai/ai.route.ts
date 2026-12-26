@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { chatWithAi } from "./ai.controller";
+import { chatWithAi } from "./ai.controller.js";
 
 const aiRoute = Router();
 

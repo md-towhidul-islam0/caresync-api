@@ -1,8 +1,8 @@
 import 'dotenv/config';
 import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
-import router from '../routes';
-import uploadRouter from "./models/upload/upload.route"
+import router from '../routes/index.js';
+import uploadRouter from "./models/upload/upload.route.js"
 
 
 

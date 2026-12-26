@@ -1,7 +1,7 @@
 import { Request, Response } from "express";
 import { ObjectId } from "mongodb";
-import { trainDatabase } from "../../config/db";
-import alldoctorservce from "./doctor.service"
+import { trainDatabase } from "../../config/db.js";
+import alldoctorservce from "./doctor.service.js"
 
 
 const getAlldoctor=async (req:Request,res:Response)=>{

@@ -1,5 +1,5 @@
 import express from "express";
-import verificationController from "./verification.controller";
+import verificationController from "./verification.controller.js";
 
 const verificationRoute = express.Router();
 

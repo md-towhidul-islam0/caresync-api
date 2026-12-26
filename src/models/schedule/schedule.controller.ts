@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import scheduleService from "./schedule.service";
+import scheduleService from "./schedule.service.js";
 
 const createSchedule = async (req: Request, res: Response) => {
   try {

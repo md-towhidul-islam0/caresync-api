@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
-import { trainDatabase } from "../../config/db";
-import { departmentCollection } from "../department/department.model";
+import { trainDatabase } from "../../config/db.js";
+import { departmentCollection } from "../department/department.model.js";
 
 interface ChatMessageInput {
   role: "user" | "assistant";
@@ -147,7 +147,6 @@ export async function chatWithAi(req: Request, res: Response): Promise<void> {
         .collection("doctor")
         .find({})
         .project({
-          name: 1,
           name: 1,
           specialtyName: 1,
           specialty: 1,

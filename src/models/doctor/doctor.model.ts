@@ -1,4 +1,4 @@
-import { trainDatabase } from "../../config/db"
+import { trainDatabase } from "../../config/db.js"
 
 
 export const alldoctordata=trainDatabase.collection("doctor");

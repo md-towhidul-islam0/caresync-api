@@ -1,5 +1,5 @@
-import { trainDatabase } from "../../config/db";
-import { departmentCollection } from "./department.model";
+import { trainDatabase } from "../../config/db.js";
+import { departmentCollection } from "./department.model.js";
 
 export interface DepartmentWithCount {
   id: string;

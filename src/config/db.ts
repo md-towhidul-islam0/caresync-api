@@ -15,15 +15,15 @@ export async function connectToMongoDB() {
     await client.connect();
     console.log("You successfully connected to MongoDB!");
     const { ensureVerificationIndexes } = await import(
-      "../models/verification/verification.model"
+      "../models/verification/verification.model.js"
     );
     await ensureVerificationIndexes();
     const { ensureBookingIndexes } = await import(
-      "../models/booking/booking.model"
+      "../models/booking/booking.model.js"
     );
     await ensureBookingIndexes();
     const { ensurePaymentIndexes } = await import(
-      "../models/payment/payment.model"
+      "../models/payment/payment.model.js"
     );
     await ensurePaymentIndexes();
     return client;

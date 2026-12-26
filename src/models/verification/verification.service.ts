@@ -3,7 +3,7 @@ import {
   applyDoctorCollection,
   clinicProfileCollection,
   doctorProfileCollection,
-} from "./verification.model";
+} from "./verification.model.js";
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^[+]?[\d\s\-()]{8,20}$/;

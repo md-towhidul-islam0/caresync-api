@@ -1,10 +1,10 @@
-import { trainDatabase } from "../../config/db";
+import { trainDatabase } from "../../config/db.js";
 import type {
   ApplyClinicDocument,
   ApplyDoctorDocument,
   ClinicProfileDocument,
   DoctorProfileDocument,
-} from "./verification.types";
+} from "./verification.types.js";
 
 export const applyDoctorCollection =
   trainDatabase.collection<ApplyDoctorDocument>("applydoctor");
